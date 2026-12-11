@@ -1,6 +1,6 @@
 # Reference Pine v6 → Python mapping
 
-Original uploaded file: `original_strategy/user_uploaded_original.md` (unchanged). Extracted reference file: `original_strategy/Nifty_Sensex_Flip_2026_reference.pine`. This was supplied by the user and remains the master specification.
+Extracted reference file: `original_strategy/Nifty_Sensex_Flip_2026_reference.pine`. This was supplied by the user and remains the master specification.
 
 | Pine section / identifiers | Python implementation | Notes |
 |---|---|---|

@@ -21,10 +21,7 @@
 - [Getting started](START_HERE.md)
 - [Strategy rules](docs/STRATEGY_MAP.md)
 - [Execution pipeline](docs/PIPELINE.md)
-- [Optional MCP setup](docs/MCP_SETUP.md)
 - [Verification and limitations](docs/VERIFICATION.md)
-
-**V3.1 maintenance update:** Window close + tunnel settings persistence fixes. Read [`docs/V3_1_FIXES.md`](docs/V3_1_FIXES.md).
 
 **Windows + Linux · desktop launch after initial setup · 3-minute option-premium charts · DhanHQ paid data · local SQLite cache · optional automated execution.**
 
@@ -83,9 +80,6 @@ Extras in this build:
 - **Holiday calendar**: the engine idles on NSE holidays (verified dates in
   `dhanflip/holidays.py`; add future ones to `config/holidays.txt`, one
   YYYY-MM-DD per line). Unknown dates are always trading days (fail-safe).
-- **Auto-start**: `bash deploy/install-systemd.sh` installs a systemd user
-  service running `trade` 24/7 (the engine gates to IST market hours itself)
-  that survives reboots. Logs: `journalctl --user -u dhanflip-trade -f`.
 
 The original `Nifty/Sensex Flip 2026` Pine Script v6 is retained in `original_strategy/`. The Python implementation in `dhanflip/strategy.py` reproduces the rule structure, but live-equivalence to every Pine/TradingView numerical and backtest detail is **not guaranteed**; see `docs/VERIFICATION.md`.
 
@@ -97,7 +91,7 @@ The original `Nifty/Sensex Flip 2026` Pine Script v6 is retained in `original_st
 2. Extract the release ZIP into a **permanent** folder, e.g. `C:\DhanFlip_V3` (do not move it after creating shortcuts).
 3. **Double-click `INSTALL_WINDOWS.cmd` once.** It creates a local `.venv`, installs Python requirements, tests imports and creates **Desktop + Start Menu shortcuts** in your current user account (no administrator rights required).
 4. Thereafter double-click **DhanFlip V3** on Desktop (or in Start Menu).
-5. Alternative: run `START_WINDOWS.bat`; tests: `RUN_TESTS.bat`.
+5. Alternative: run `START_WINDOWS.bat`; tests: `python -m pytest -q`.
 
 The installer is a **source/venv installer** (Python remains required), not a compiled `.exe` or an MSI. It creates shortcuts but does not install to Program Files.
 
@@ -155,12 +149,12 @@ Signals trigger the built-in desktop bell only in LIVE mode when a newly eligibl
 The **local MCP is not a Dhan connector**: it reads the GUI-owned scanner's SQLite snapshots; this avoids a second API client fetching duplicate market data. The tunnel only transports those MCP outputs to a connected, authorized ChatGPT app. **Tunnel health does not establish that ChatGPT has installed/authorized the connector**.
 
 1. Obtain an actual OpenAI `tunnel-client` compatible binary and your separately provisioned tunnel ID/runtime key.
-2. Copy `config/tunnel.example.yaml` to `config/tunnel.local.yaml`, replace `REPLACE_WITH_YOUR_TUNNEL_ID`, and keep the main MCP address `http://127.0.0.1:8766/mcp`.
+2. Create `config/tunnel.local.yaml` with your own tunnel ID (see the tunnel-client configuration docs) and keep the main MCP address `http://127.0.0.1:8766/mcp`.
 3. GUI → **Configure Tunnel** → choose your tunnel-client executable, local YAML profile, enter the **control-plane runtime key**. It is saved only in ignored local `.env.tunnel` (never enter your Dhan token there).
-4. GUI → **Connect ChatGPT**. This launches MCP then tunnel. Open tunnel admin UI at `http://127.0.0.1:8082/ui` if your example YAML is used. Check `/readyz`. Complete the connector authorization within ChatGPT; this is a separate manual account step.
+4. GUI → **Connect ChatGPT**. This launches MCP then tunnel. Open the tunnel admin UI (e.g. `http://127.0.0.1:8082/ui`) if you kept the sample admin port. Check `/readyz`. Complete the connector authorization within ChatGPT; this is a separate manual account step.
 5. Once authorized, ask ChatGPT for scanner status, qualifying signals, rejection reasons or the manual trade journal. **No MCP tool can place any Dhan order.**
 
-If you already use `tunnel-client` for CraftApps, do not reuse the same main MCP profile as-is. V3 checks the chosen YAML routes `main` **exactly** to `127.0.0.1:8766/mcp` and blocks misdirected profiles. Use a **separate tunnel registration and admin port** when operating both simultaneously. See `docs/MCP_SETUP.md`.
+If you already use `tunnel-client` for CraftApps, do not reuse the same main MCP profile as-is. V3 checks the chosen YAML routes `main` **exactly** to `127.0.0.1:8766/mcp` and blocks misdirected profiles. Use a **separate tunnel registration and admin port** when operating both simultaneously.
 
 ## TESTING
 
@@ -185,10 +179,10 @@ DhanFlip_MCP_V3/
   INSTALL_LINUX.sh / START_LINUX.sh
   .github/workflows/ci.yml
   .env.example / requirements.txt / .gitignore
-  config/settings.yaml / config/tunnel.example.yaml
+  config/settings.yaml
   dhanflip/{gui,tunnel,scanner,dhan,feed,bars,indicators,strategy,store,mcp_server,...}.py
   original_strategy/ (original user Pine file, no TradingView connection)
-  docs/MCP_SETUP.md / docs/VERIFICATION.md / docs/STRATEGY_MAP.md
+  docs/VERIFICATION.md / docs/STRATEGY_MAP.md / docs/PIPELINE.md
   tests/
 ```
 

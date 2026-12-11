@@ -8,6 +8,6 @@ if not exist ".venv\Scripts\python.exe" (
 )
 ".venv\Scripts\python.exe" -m dhanflip gui
 if errorlevel 1 (
- echo DhanFlip stopped with an error. Run RUN_TESTS.bat for diagnostics.
+ echo DhanFlip stopped with an error. Run python -m pytest -q for diagnostics.
  pause
 )
