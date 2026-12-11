@@ -12,7 +12,8 @@ class Store:
         path.parent.mkdir(parents=True, exist_ok=True)
         self.path = path
         self.lock = threading.RLock()
-        with self._conn() as db:
+        self._db = self._connect()
+        with self._db as db:
             db.execute("PRAGMA journal_mode=WAL")
             db.executescript("""
             CREATE TABLE IF NOT EXISTS candles(contract TEXT, ts TEXT, o REAL,h REAL,l REAL,c REAL,v REAL, PRIMARY KEY(contract,ts));
@@ -23,10 +24,22 @@ class Store:
             CREATE INDEX IF NOT EXISTS signals_date ON signals(signal_time);
             """)
 
-    def _conn(self):
-        c = sqlite3.connect(self.path, timeout=20)
+    def _connect(self):
+        # One persistent connection per Store. Previously every call opened a
+        # fresh connection; `with conn:` only commits/rolls back and never
+        # closes, so leaked connections accumulated FDs until sqlite raised
+        # "unable to open database file" at the process fd limit. All access
+        # is serialized by self.lock, hence check_same_thread=False.
+        c = sqlite3.connect(self.path, timeout=20, check_same_thread=False)
         c.execute("PRAGMA busy_timeout=20000")
         return c
+
+    def _conn(self):
+        return self._db
+
+    def close(self):
+        with self.lock:
+            self._db.close()
 
     def last_candle(self, contract):
         with self.lock, self._conn() as db:
