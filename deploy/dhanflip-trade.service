@@ -1,0 +1,16 @@
+[Unit]
+Description=DhanFlip NIFTY auto-trade executor (Nifty/Sensex Flip 2026 port)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=REPLACE_WITH_PROJECT_DIR
+ExecStart=/usr/bin/python3 -m dhanflip trade
+Restart=on-failure
+RestartSec=30
+# The engine itself only acts during IST market hours (weekdays 09:00-15:31),
+# so running 24/7 costs almost nothing and survives reboots automatically.
+
+[Install]
+WantedBy=default.target
