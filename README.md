@@ -173,17 +173,9 @@ python -m dhanflip backtest      # theoretical replay, NOT proven real-market pe
 
 Tests are offline (mock/synthetic). The GUI also has an Xvfb/Linux headless smoke-test verification in the delivery report. **Authenticated live Dhan API behavior and actual ChatGPT tunnel registration cannot be validated without your account/desktop.** Do not interpret offline green tests as first-time-right live certification.
 
-## GITHUB PUBLISHING
+## REPOSITORY
 
-This project is intended for public educational sharing under the MIT license. Source includes `.github/workflows/ci.yml` (offline tests on Windows/Linux and Python 3.11/3.12), publishing helper scripts, and a `.gitignore` that excludes local credentials and trading data. The legacy helpers default to a different repository (`GadatheGod/DhanFlip-MCP`); review their destination and visibility before using them.
-
-```bash
-bash PUBLISH_GITHUB.sh
-```
-
-Windows PowerShell: `powershell -ExecutionPolicy Bypass -File .\PUBLISH_GITHUB_WINDOWS.ps1`.
-
-Publishing requires GitHub permission to create/push the repo; **the ZIP alone does not imply that GitHub has been published**. The scripts explicitly stage only source/documentation filenames, never `.env`, `.env.tunnel`, local SQLite, trade history or logs. Verify `git diff --cached` before publishing.
+This project is published on GitHub as [GadatheGod/DhanFlip-AutoTrader](https://github.com/GadatheGod/DhanFlip-AutoTrader) under the MIT license. The repository ships source and documentation only: `.gitignore` excludes local credentials (`.env`, `.env.tunnel`), local SQLite data, trade history and logs, and `.github/workflows/ci.yml` runs the offline test suite on Windows/Linux with Python 3.11/3.12.
 
 ## SOURCE TREE
 
@@ -191,7 +183,6 @@ Publishing requires GitHub permission to create/push the repo; **the ZIP alone d
 DhanFlip_MCP_V3/
   INSTALL_WINDOWS.cmd / INSTALL_WINDOWS.ps1 / START_WINDOWS.bat
   INSTALL_LINUX.sh / START_LINUX.sh
-  PUBLISH_GITHUB.sh / PUBLISH_GITHUB_WINDOWS.ps1
   .github/workflows/ci.yml
   .env.example / requirements.txt / .gitignore
   config/settings.yaml / config/tunnel.example.yaml
