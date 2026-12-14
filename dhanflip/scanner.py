@@ -53,7 +53,7 @@ class Scanner:
             "last_error": None,
             "contracts": 0,
             "fresh": 0,
-            "warning": "READ ONLY. Manual execution in Dhan; no Dhan order functions implemented",
+            "warning": "Scanner itself is read-only; orders are placed by the auto-executor (trade) per execution.dry_run",
             "scanning": False,
             "revision": 0,
             "processed": 0,
@@ -211,9 +211,7 @@ class Scanner:
                     start - timedelta(minutes=1),
                     end,
                 )
-                raw_data = (
-                    raw.get("data") if isinstance(raw.get("data"), dict) else raw
-                )
+                raw_data = raw.get("data") if isinstance(raw.get("data"), dict) else raw
                 if (raw_data or {}).get("timestamp"):
                     df = parse_dhan_candles(raw)
                     if not df.empty:

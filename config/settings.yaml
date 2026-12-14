@@ -4,7 +4,8 @@ strikes_each_side: 2     # 5 strikes x CE/PE x 2 indices = 20 contracts
 timeframe_minutes: 3
 parallel_contracts: 4      # concurrent workers, globally limited to <=4 REST data starts/sec
 cache_max_minutes: 4500  # retain warm-up across sessions
-# Automatic scanner start when GUI opens. MCP starts only when you click Start MCP.
+# The scanner runs inside the `trade` engine (started with the app; dashboard at
+# http://127.0.0.1:8767). No separate GUI/MCP processes in this build.
 auto_start_scanner: true
 history_days: 8          # warm up EMA200 where contract history available
 poll_seconds: 30         # data fetch; signal only on completed 3-minute bars

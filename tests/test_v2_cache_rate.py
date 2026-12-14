@@ -9,7 +9,6 @@ from dhanflip.dhan import RateLimiter, DhanReadOnly, DhanError
 from dhanflip.scanner import Scanner, latest_complete_end
 from dhanflip.config import settings
 from dhanflip.bars import IST
-from dhanflip.mcp_server import CacheReader
 from dhanflip.store import Store
 
 
@@ -77,18 +76,9 @@ def test_scanner_reuses_candles_within_same_bar(tmp_path):
     r = svc.scan_once(t + timedelta(seconds=20))
     assert r["cache_hits"] == 20
     assert r["requests"] == {}
-    assert len(CacheReader(svc.db).snapshot()) == 20
+    # The scan snapshot is persisted for any external reader (dashboard, CLI).
+    assert len(svc.db.get_state("snapshot") or {}) == 20
     svc.shutdown()
-
-
-def test_mcp_cache_reader_no_broker_dependency(tmp_path):
-    st = Store(tmp_path / "state.sqlite")
-    st.set_state("scanner", {"mode": "live", "running": False})
-    st.set_state("snapshot", {"X": {"contract": {"key": "X"}, "signals": []}})
-    reader = CacheReader(st)
-    assert reader.status()["mode"] == "live"
-    assert reader.contracts() == [{"key": "X"}]
-    assert reader.latest() == []
 
 
 def test_only_one_scanner_instance_in_process(tmp_path, monkeypatch):

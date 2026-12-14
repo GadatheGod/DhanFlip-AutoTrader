@@ -1,2 +1,3 @@
-"""DhanFlip V3.1 — 3-minute, read-only NIFTY/SENSEX option signals."""
-__version__ = "3.1.0"
+"""DhanFlip V4 — 3-minute NIFTY/SENSEX options scanner, auto-executor and local dashboard."""
+
+__version__ = "4.0.0"

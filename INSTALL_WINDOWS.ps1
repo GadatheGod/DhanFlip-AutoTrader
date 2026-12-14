@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 $Project = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $Project
-Write-Host "DhanFlip V3 Windows installation" -ForegroundColor Cyan
+Write-Host "DhanFlip V4 Windows installation" -ForegroundColor Cyan
 $PyCmd = $null
 $PyArgs = @()
 if (Get-Command py -ErrorAction SilentlyContinue) {
@@ -22,20 +22,20 @@ if (-not (Test-Path $Python)) {
 }
 & $Python -m pip install --disable-pip-version-check -r requirements.txt
 if ($LASTEXITCODE -ne 0) {throw 'Dependency installation failed'}
-& $Python -c 'import tkinter;import dhanflip'
-if ($LASTEXITCODE -ne 0) {throw 'Python Tkinter missing or application could not import'}
+& $Python -c 'import dhanflip'
+if ($LASTEXITCODE -ne 0) {throw 'Application could not be imported'}
 $Shell = New-Object -ComObject WScript.Shell
 $Desktop = [Environment]::GetFolderPath('Desktop')
 $Menu = Join-Path ([Environment]::GetFolderPath('StartMenu')) 'Programs'
 foreach ($Dir in @($Desktop,$Menu)) {
     if (-not (Test-Path $Dir)) {New-Item -ItemType Directory -Force -Path $Dir | Out-Null}
-    $Shortcut = $Shell.CreateShortcut((Join-Path $Dir 'DhanFlip V3.lnk'))
+    $Shortcut = $Shell.CreateShortcut((Join-Path $Dir 'DhanFlip V4.lnk'))
     $Shortcut.TargetPath = "$env:ComSpec"
     $Shortcut.Arguments = '/c ""' + (Join-Path $Project 'START_WINDOWS.bat') + '""'
     $Shortcut.WorkingDirectory = $Project
-    $Shortcut.Description = 'DhanFlip V3 - read-only NIFTY/SENSEX 3-minute options signals'
+    $Shortcut.Description = 'DhanFlip V4 - NIFTY/SENSEX options auto-executor + dashboard'
     $Shortcut.IconLocation = "$env:SystemRoot\System32\shell32.dll,44"
     $Shortcut.Save()
 }
-Write-Host "Installed. Double-click DhanFlip V3 on Desktop or Start Menu." -ForegroundColor Green
-Write-Host 'Trading is manual. No Dhan order submission is implemented.'
+Write-Host "Installed. Double-click DhanFlip V4 on Desktop or Start Menu." -ForegroundColor Green
+Write-Host 'After startup, open the dashboard at http://127.0.0.1:8767 in your browser.'

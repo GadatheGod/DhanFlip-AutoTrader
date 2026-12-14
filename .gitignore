@@ -2,8 +2,6 @@
 .env
 .env.*
 !.env.example
-config/tunnel.local.json
-config/*local*.yaml
 *secret*.json
 # Local API/cache/journals
 .venv/

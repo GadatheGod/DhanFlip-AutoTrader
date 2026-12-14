@@ -4,40 +4,27 @@ from .scanner import Scanner
 
 def main():
     p = argparse.ArgumentParser(
-        description="DhanFlip v2 — 3-minute read-only options monitoring"
+        description=(
+            "DhanFlip — NIFTY/SENSEX 3-minute options scanner, auto-executor "
+            "and local web dashboard (http://127.0.0.1:8767)"
+        )
     )
     p.add_argument(
         "command",
         nargs="?",
-        default="gui",
+        default="trade",
         choices=[
-            "gui",
-            "mcp",
-            "mcp-http",
+            "trade",
+            "summary",
+            "token",
             "scan-once",
             "monitor",
             "status",
             "backtest",
             "demo-report",
-            "trade",
-            "summary",
-            "token",
         ],
     )
-    p.add_argument("--port", type=int, default=8766)
     args = p.parse_args()
-    if args.command == "gui":
-        from .singleinstance import SingleScannerInstance
-        from .gui import run_gui
-
-        with SingleScannerInstance():
-            return run_gui()
-    if args.command in ("mcp", "mcp-http"):
-        from .mcp_server import run_server
-
-        return run_server(
-            "http" if args.command == "mcp-http" else "stdio", port=args.port
-        )
     from .singleinstance import SingleScannerInstance
 
     with SingleScannerInstance():
@@ -80,7 +67,7 @@ def _scanner_command(args):
         elif args.command == "status":
             print(json.dumps(svc.db.get_state("scanner") or svc.status(), indent=2))
         elif args.command == "monitor":
-            print("Read-only scanner. Stop Ctrl+C.", flush=True)
+            print("Read-only scanner (no orders). Stop Ctrl+C.", flush=True)
             svc.loop()
         elif args.command == "trade":
             from .config import secrets
@@ -96,7 +83,12 @@ def _scanner_command(args):
             trader = DhanTrader(client, token, limiter=svc.broker.limiter)
             exe = AutoExecutor(svc, trader)
             exe.allow_restart = True  # dashboard "save credentials" restarts in place
-            print("Auto-executor. Stop Ctrl+C.", flush=True)
+            print(
+                "Auto-executor + dashboard. Dashboard: http://127.0.0.1:"
+                f"{(svc.c.get('execution') or {}).get('dashboard_port', 8767)} "
+                "| Stop Ctrl+C.",
+                flush=True,
+            )
             exe.loop()
         elif args.command == "summary":
             from .executor import daily_summary
